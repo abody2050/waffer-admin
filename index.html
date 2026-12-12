@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة تحكم وفر</title>
+<style>
+:root{--bg:#f3f6f9;--ink:#0e1b26;--mut:#54636f;--pri:#0f5fa6;--line:#d3dce4}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 60px}.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 1px 3px #0001}
+label{display:block;font-weight:600;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font:inherit}
+button{cursor:pointer;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;background:var(--pri);color:#fff;margin:10px 4px 0 0}button.alt{background:#e3eaf0;color:var(--ink)}button.del{background:#b3402b}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}.note{color:var(--mut);font-size:14px;line-height:1.8}.hide{display:none}.pill{background:#e3eaf0;border-radius:99px;padding:2px 10px;font-size:13px}
+</style></head><body><main>
+<h1>لوحة تحكم وفر</h1>
+<p class="note">التشغيل: افتح مجلد اللوحة في موجّه الأوامر ونفّذ <b>python -m http.server 8000</b> ثم افتح <b>http://localhost:8000/Waffer-Dashboard.html</b>. التفاصيل في docs/02-فايربيس.md</p>
+<div id="loginBox" class="card"><label>بريد المسؤول</label><input id="email" type="email"><label>كلمة المرور</label><input id="pass" type="password"><button id="login">دخول</button> <span id="loginMsg" class="note"></span></div>
+<div id="app" class="hide">
+  <nav><button data-t="ann">الإعلانات والإشعارات</button><button data-t="upd" class="alt">التحديث</button><button data-t="sub" class="alt">المشتركون والرموز</button><button id="logout" class="alt">خروج</button></nav>
+  <section id="t-ann" class="card"><h2>إعلان جديد</h2>
+    <div class="row"><div><label>العنوان (عربي)</label><input id="a_title"></div><div><label>Title (English، اختياري)</label><input id="a_titleEn"></div></div>
+    <div class="row"><div><label>النص (عربي)</label><textarea id="a_body" rows="3"></textarea></div><div><label>Text (English، اختياري)</label><textarea id="a_bodyEn" rows="3"></textarea></div></div>
+    <label>رابط صورة (اختياري، رابط مباشر)</label><input id="a_img" dir="ltr" placeholder="https://...">
+    <div class="row"><div><label>نوع العرض</label><select id="a_kind"><option value="banner">شريط في الصفحة الرئيسية</option><option value="dialog">نافذة عند فتح التطبيق</option><option value="notification">إشعار في الهاتف</option></select></div>
+    <div><label>التكرار: كل كم يوم؟ (0 = مرة واحدة)</label><input id="a_every" type="number" value="0" min="0"></div>
+    <div><label>ينتهي بتاريخ (اختياري)</label><input id="a_exp" type="date"></div></div>
+    <button id="a_save">نشر الإعلان</button> <span id="a_msg" class="note"></span>
+    <h2>الإعلانات المنشورة</h2><table id="a_list"><thead><tr><th>العنوان</th><th>النوع</th><th>التكرار</th><th>ينتهي</th><th></th></tr></thead><tbody></tbody></table></section>
+  <section id="t-upd" class="card hide"><h2>إعدادات التحديث</h2>
+    <div class="row"><div><label>رقم أحدث نسخة (versionCode)</label><input id="u_latest" type="number"></div><div><label>أقل نسخة مسموحة (إجباري) — 0 للتعطيل</label><input id="u_min" type="number" value="0"></div><div><label>تذكير كل كم يوم</label><input id="u_every" type="number" value="1"></div></div>
+    <label>رابط التحديث</label><input id="u_url" dir="ltr" placeholder="https://..."><label>ما الجديد (عربي)</label><textarea id="u_notes" rows="3"></textarea><label>What's new (English)</label><textarea id="u_notesEn" rows="3"></textarea>
+    <button id="u_save">حفظ</button> <span id="u_msg" class="note"></span></section>
+  <section id="t-sub" class="card hide"><h2>إصدار رمز تفعيل</h2>
+    <div class="row"><div><label>اسم العميل</label><input id="s_name"></div><div><label>معرّف الجهاز</label><input id="s_dev" dir="ltr" placeholder="ABCD-EFGH"></div></div>
+    <div class="row"><div><label>المدة</label><select id="s_dur"><option value="7">أسبوع</option><option value="30">شهر</option><option value="90">3 أشهر (3$)</option><option value="365" selected>سنة (7$)</option><option value="730">سنتان</option><option value="65535">دائم</option><option value="custom">مخصص</option></select></div><div><label>أيام مخصصة</label><input id="s_custom" type="number" value="45"></div><div><label>أيام هدية</label><input id="s_bonus" type="number" value="0"></div><div><label>تاريخ البدء</label><input id="s_start" type="date"></div></div>
+    <button id="s_gen">إصدار وحفظ في السجل</button><label>الرسالة الجاهزة</label><textarea id="s_msg" rows="8"></textarea><button id="s_copy" class="alt">نسخ الرسالة</button>
+    <h2>سجل المشتركين</h2><input id="s_q" placeholder="ابحث بالاسم أو المعرّف…"><table id="s_list"><thead><tr><th>الاسم</th><th>الجهاز</th><th>البدء</th><th>الانتهاء</th><th>الحالة</th></tr></thead><tbody></tbody></table></section>
+</div></main>
+<script type="module">
+// ===== ضع إعدادات مشروعك هنا (Project settings ← Your apps ← Web app ← Config) =====
+const firebaseConfig = { apiKey: "AIzaSyDIfwo6F3eOsMhc_ykU5QpvO2nYVb7iyL4", authDomain: "waffer-24871.firebaseapp.com", projectId: "waffer-24871" };
+// =====================================================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, getDocs, getDoc, deleteDoc, addDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+let PRIV=""; const EPOCH_BASE=20089, AL="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", DAY=86400000;
+const $=id=>document.getElementById(id);
+if(!firebaseConfig.projectId){$("loginMsg").textContent="أكمل firebaseConfig داخل هذا الملف أولًا.";}
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+$("login").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("pass").value)}catch(e){$("loginMsg").textContent="فشل الدخول: "+e.code}};
+$("logout").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{$("loginBox").classList.toggle("hide",!!u);$("app").classList.toggle("hide",!u);if(u){loadAnn();loadSubs();loadKey();}});
+document.querySelectorAll("nav button[data-t]").forEach(b=>b.onclick=()=>{["ann","upd","sub"].forEach(t=>$("t-"+t).classList.toggle("hide",t!==b.dataset.t));document.querySelectorAll("nav button[data-t]").forEach(x=>x.classList.toggle("alt",x!==b))});
+$("a_save").onclick=async()=>{const exp=$("a_exp").value?new Date($("a_exp").value+"T23:59:59Z"):null;
+ const d={title:$("a_title").value,titleEn:$("a_titleEn").value,body:$("a_body").value,bodyEn:$("a_bodyEn").value,imageUrl:$("a_img").value,kind:$("a_kind").value,everyDays:parseInt($("a_every").value||"0"),active:true,createdAt:new Date()};
+ if(exp)d.expiresAt=exp; await addDoc(collection(db,"announcements"),d);$("a_msg").textContent="تم النشر ✓";loadAnn();};
+async function loadAnn(){const s=await getDocs(collection(db,"announcements"));const tb=$("a_list").querySelector("tbody");tb.innerHTML="";
+ s.forEach(x=>{const d=x.data();const tr=document.createElement("tr");tr.innerHTML="<td>"+(d.title||"")+"</td><td>"+d.kind+"</td><td>"+d.everyDays+"</td><td>"+(d.expiresAt?d.expiresAt.toDate().toISOString().slice(0,10):"—")+"</td><td></td>";
+  const b=document.createElement("button");b.textContent="حذف";b.className="del";b.onclick=async()=>{await deleteDoc(doc(db,"announcements",x.id));loadAnn()};tr.lastChild.appendChild(b);tb.appendChild(tr)})}
+$("u_save").onclick=async()=>{await setDoc(doc(db,"app_config","android"),{latestVersionCode:parseInt($("u_latest").value||"0"),minVersionCode:parseInt($("u_min").value||"0"),everyDays:parseInt($("u_every").value||"1"),updateUrl:$("u_url").value,notes:$("u_notes").value,notesEn:$("u_notesEn").value});$("u_msg").textContent="تم الحفظ ✓"};
+$("s_start").value=new Date().toISOString().slice(0,10);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=b=>{let o="",buf=0,bits=0;for(const x of b){buf=(buf<<8)|x;bits+=8;while(bits>=5){o+=AL[(buf>>(bits-5))&31];bits-=5}buf&=(1<<bits)-1}if(bits>0)o+=AL[(buf<<(5-bits))&31];return o};
+const dec=s=>{let buf=0,bits=0;const o=[];for(const c of s.toUpperCase().replace(/[^A-Z2-7]/g,"")){buf=(buf<<5)|AL.indexOf(c);bits+=5;if(bits>=8){o.push((buf>>(bits-8))&255);bits-=8}buf&=(1<<bits)-1}return new Uint8Array(o)};
+async function loadKey(){try{const x=await getDoc(doc(db,'secrets','signing'));PRIV=x.exists()?(x.data().priv||''):''}catch(e){PRIV=''}}
+let key=null;const getKey=()=>key||(key=crypto.subtle.importKey("pkcs8",b64(PRIV),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]));
+$("s_gen").onclick=async()=>{if(!PRIV)await loadKey();if(!PRIV)return alert("مفتاح التوقيع غير موجود في Firestore. اتبع docs/05 لإضافته.");const dv=$("s_dev").value.replace(/[^A-Za-z2-7]/g,"").toUpperCase();if(dv.length!==8)return alert("معرّف الجهاز 8 رموز");
+ let dur=$("s_dur").value==="custom"?parseInt($("s_custom").value):parseInt($("s_dur").value);if(dur!==65535)dur+=parseInt($("s_bonus").value||"0");
+ const [y,m,d]=$("s_start").value.split("-").map(Number);const st=Date.UTC(y,m-1,d),issue=Math.floor(st/DAY)-EPOCH_BASE;
+ const p=new Uint8Array(12);p[0]=1;p.set(dec(dv).slice(0,5),1);p[6]=issue>>8;p[7]=issue&255;p[8]=dur>>8;p[9]=dur&255;const n=crypto.getRandomValues(new Uint8Array(2));p[10]=n[0];p[11]=n[1];
+ const sig=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},await getKey(),p));const all=new Uint8Array(76);all.set(p);all.set(sig,12);
+ const code=enc(all).match(/.{1,5}/g).join("-"),perm=dur===65535,end=perm?null:st+(dur-1)*DAY,f=t=>new Date(t).toISOString().slice(0,10);
+ $("s_msg").value="تم تجهيز اشتراكك في وفر ✅\n"+(perm?"اشتراك دائم":"المدة: "+dur+" يومًا\nينتهي: "+f(end))+"\n\nلتفعيله: انسخ هذه الرسالة كاملة ثم افتح تطبيق وفر، وسيعرض عليك زر التفعيل تلقائيًا.\n\nرمز التفعيل:\n"+code;
+ await addDoc(collection(db,"subscribers"),{name:$("s_name").value,device:dv.slice(0,4)+"-"+dv.slice(4),start:st,end:end,permanent:perm,days:dur,createdAt:Date.now()});loadSubs()};
+$("s_copy").onclick=()=>navigator.clipboard.writeText($("s_msg").value);
+async function loadSubs(){const s=await getDocs(query(collection(db,"subscribers"),orderBy("createdAt","desc")));window._subs=s.docs.map(x=>x.data());renderSubs()}
+function renderSubs(){const q=($("s_q").value||"").toLowerCase(),now=Date.now(),f=t=>new Date(t).toISOString().slice(0,10);
+ $("s_list").querySelector("tbody").innerHTML=(window._subs||[]).filter(r=>!q||(r.name||"").toLowerCase().includes(q)||r.device.toLowerCase().includes(q)).map(r=>"<tr><td>"+(r.name||"—")+"</td><td dir='ltr'>"+r.device+"</td><td>"+f(r.start)+"</td><td>"+(r.permanent?"—":f(r.end))+"</td><td><span class='pill'>"+(r.permanent?"دائم":(now>r.end+DAY?"منتهٍ":"باقي "+Math.ceil((r.end+DAY-now)/DAY)+" يومًا"))+"</span></td></tr>").join("")}
+$("s_q").oninput=renderSubs;
+</script></body></html>
